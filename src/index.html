@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>SNES Glass Bridge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Main View: Landscape-Locked Premium SNES Gamepad -->
+  <main class="pad-screen" aria-label="SNES Controller">
+    <div class="controller-shell">
+      <div class="pad-top">
+        <button class="pad-btn shoulder shoulder-l" data-mask="32" aria-label="L">L</button>
+        <div class="top-actions">
+          <button id="padPickRom" class="action-chip chip-rom" type="button" aria-label="Load ROM">
+            <span class="chip-icon" aria-hidden="true">📂</span>
+            <span>ROM</span>
+          </button>
+          <button id="openSettings" class="action-chip chip-settings" type="button" aria-label="Open Settings">
+            <span class="chip-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </button>
+        </div>
+        <button class="pad-btn shoulder shoulder-r" data-mask="16" aria-label="R">R</button>
+      </div>
+
+      <div class="pad-center">
+        <div class="dpad-bay">
+          <div class="dpad-grid" role="group" aria-label="D-Pad">
+            <span></span>
+            <button class="pad-btn dir dir-up" data-mask="2048" aria-label="Up">▲</button>
+            <span></span>
+            <button class="pad-btn dir dir-left" data-mask="512" aria-label="Left">◀</button>
+            <span class="dpad-pivot" aria-hidden="true"></span>
+            <button class="pad-btn dir dir-right" data-mask="256" aria-label="Right">▶</button>
+            <span></span>
+            <button class="pad-btn dir dir-down" data-mask="1024" aria-label="Down">▼</button>
+            <span></span>
+          </div>
+        </div>
+
+        <div class="center-console">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-title">SNES GLASS</span>
+            <span class="color-stripes">
+              <i class="s-r"></i><i class="s-y"></i><i class="s-g"></i><i class="s-b"></i>
+            </span>
+          </div>
+
+          <div class="meta-btns">
+            <div class="meta-unit">
+              <button class="pad-btn meta" data-mask="8192" aria-label="Select"></button>
+              <span class="meta-label">SELECT</span>
+            </div>
+            <div class="meta-unit">
+              <button class="pad-btn meta" data-mask="4096" aria-label="Start"></button>
+              <span class="meta-label">START</span>
+            </div>
+          </div>
+
+          <div class="status-strip">
+            <span id="glassLed" class="led" aria-hidden="true"></span>
+            <p id="padStatus" class="pad-status">Tap ROM to load a game</p>
+          </div>
+        </div>
+
+        <div class="abxy-bay">
+          <div class="abxy-grid" role="group" aria-label="Action Buttons">
+            <span></span>
+            <button class="pad-btn face btn-x" data-mask="16384" aria-label="X">X</button>
+            <span></span>
+            <button class="pad-btn face btn-y" data-mask="64" aria-label="Y">Y</button>
+            <span></span>
+            <button class="pad-btn face btn-a" data-mask="32768" aria-label="A">A</button>
+            <span></span>
+            <button class="pad-btn face btn-b" data-mask="128" aria-label="B">B</button>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Overlay: Landscape 2-Column Preview + Controls + Settings -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-inner">
+      <header class="modal-header">
+        <div class="brand">
+          <h2>Settings</h2>
+          <span class="badge version">v0.5.6</span>
+        </div>
+        <div class="hud" aria-live="polite">
+          <span id="hudFps" class="pill">EMU 0fps</span>
+          <span id="hudGlass" class="pill">Glass Idle</span>
+          <span id="hudPad" class="pill hidden">Gamepad</span>
+        </div>
+        <button id="closeSettings" class="btn primary small" type="button">Back to Pad</button>
+      </header>
+
+      <div class="modal-grid">
+        <div class="modal-col-left">
+          <p id="status" class="status" role="status">Initializing...</p>
+
+          <section class="screen-wrap">
+            <canvas id="screen" width="512" height="224" tabindex="0" aria-label="SNES Screen Preview"></canvas>
+          </section>
+
+          <section class="toolbar" aria-label="ROM and Emulation Controls">
+            <button id="pickRom" class="btn primary" type="button">Load ROM</button>
+            <button id="pauseBtn" class="btn" type="button" disabled>Pause</button>
+            <button id="resetBtn" class="btn" type="button" disabled>Reset</button>
+            <button id="speedBtn" class="btn" type="button" disabled>1x</button>
+            <button id="saveBtn" class="btn" type="button" disabled>Save SRAM</button>
+            <input id="romFileInput" type="file" accept=".smc,.sfc" hidden>
+          </section>
+        </div>
+
+        <div class="modal-col-right">
+          <section class="settings" aria-label="Display and Audio Settings">
+            <label class="field">
+              <span>Display Scale</span>
+              <select id="resolutionSelect">
+                <option value="full43_native" selected>4:3 Full 1×1 (Sharp)</option>
+                <option value="full43_224">4:3 Full 2×2 (Balanced)</option>
+                <option value="full240">Wide Full 2×2 (Balanced)</option>
+                <option value="full43_112">4:3 Full 4×4 (Fast)</option>
+                <option value="full120">Wide Full 4×4 (Fast)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Send Interval</span>
+              <select id="intervalSelect">
+                <option value="0" selected>Max (Continuous)</option>
+                <option value="33">33ms (30fps)</option>
+                <option value="50">50ms (20fps)</option>
+                <option value="80">80ms (Power Save)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Quality Mode</span>
+              <select id="displayMode">
+                <option value="ultra" selected>Ultra Fast (4-Level)</option>
+                <option value="fast">Fast (6-Level)</option>
+                <option value="ble1k">1KB 20FPS (2-Level 2×2)</option>
+                <option value="ble2k">2KB Fast (3-Level 2×2)</option>
+                <option value="normal">Standard (16-Level)</option>
+                <option value="contrast">High Contrast</option>
+                <option value="dither">Dithered (Slow)</option>
+              </select>
+            </label>
+
+            <label class="field brightness-field">
+              <span>Brightness</span>
+              <input id="brightnessRange" type="range" min="10" max="100" step="5" value="55" aria-label="Glass Screen Brightness">
+              <span id="brightnessVal" class="val">55%</span>
+            </label>
+
+            <div class="audio-controls">
+              <button id="muteBtn" class="btn small" type="button" title="Toggle Mute">🔊</button>
+              <input id="volumeRange" type="range" min="0" max="100" value="80" aria-label="Audio Volume">
+              <button id="tone" class="btn small" type="button">Test Tone</button>
+            </div>
+          </section>
+
+          <footer class="footer">
+            <p id="recentInfo" class="recent">No recent ROM</p>
+            <small>Keys: Arrows / Z(B) X(A) A(Y) S(X) Q(L) W(R) Shift(SEL) Enter(START) Space(Pause) Esc(Settings)</small>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="plugin.js"></script>
+</body>
+</html>
